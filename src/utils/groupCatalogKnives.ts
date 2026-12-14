@@ -1,20 +1,25 @@
-import { KnifeSummary } from "../api/adminCatalogApi";
+interface GroupableKnife {
+  name: string;
+  makerName: string;
+  makerSlug: string;
+  family: string | null;
+}
 
-export type KnifeGroupEntry =
-  | { kind: "family"; name: string; knives: KnifeSummary[] }
-  | { kind: "knife"; name: string; knife: KnifeSummary };
+export type KnifeGroupEntry<K extends GroupableKnife> =
+  | { kind: "family"; name: string; knives: K[] }
+  | { kind: "knife"; name: string; knife: K };
 
-export interface MakerKnifeGroup {
+export interface MakerKnifeGroup<K extends GroupableKnife> {
   makerSlug: string;
   makerName: string;
   count: number;
-  entries: KnifeGroupEntry[];
+  entries: KnifeGroupEntry<K>[];
 }
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
-export const groupKnivesByMakerAndFamily = (knives: KnifeSummary[]): MakerKnifeGroup[] => {
-  const makers = new Map<string, MakerKnifeGroup>();
+export const groupKnivesByMakerAndFamily = <K extends GroupableKnife>(knives: K[]): MakerKnifeGroup<K>[] => {
+  const makers = new Map<string, MakerKnifeGroup<K>>();
   for (const knife of knives) {
     let maker = makers.get(knife.makerSlug);
     if (!maker) {
@@ -37,3 +42,10 @@ export const groupKnivesByMakerAndFamily = (knives: KnifeSummary[]): MakerKnifeG
   }
   return [...makers.values()].sort((a, b) => a.makerName.localeCompare(b.makerName));
 };
+
+export const splitStandaloneAndFamilies = <K extends GroupableKnife>(entries: KnifeGroupEntry<K>[]) => ({
+  standalone: entries
+    .flatMap((e) => (e.kind === "knife" ? [e.knife] : e.knives.length === 1 ? e.knives : []))
+    .sort(byName),
+  families: entries.flatMap((e) => (e.kind === "family" && e.knives.length > 1 ? [e] : [])),
+});

@@ -5,6 +5,7 @@ export interface KnifeSummary {
   name: string;
   makerName: string;
   makerSlug: string;
+  family: string | null;
   bladeStyleSummary: string;
   handleMaterialSummary: string;
   priceRangeSummary: string | null;
