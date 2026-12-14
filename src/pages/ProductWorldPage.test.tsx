@@ -307,9 +307,7 @@ describe("ProductWorldPage — popular knives", () => {
 
     await screen.findByText("Full Catalog");
     expect(screen.queryByText("Popular Knives")).not.toBeInTheDocument();
-    expect(screen.getByText("7")).toBeInTheDocument();
-    expect(screen.getByText("knives")).toBeInTheDocument();
-    expect(screen.getByText("maker")).toBeInTheDocument();
+    expect(screen.queryByText("knives")).not.toBeInTheDocument();
     expect(screen.getByText("Knife 5")).toBeInTheDocument();
     expect(screen.queryByText("Knife 6")).not.toBeInTheDocument();
     expect(screen.queryByText("Knife 0")).not.toBeInTheDocument();

@@ -547,8 +547,8 @@ const CompactPostCard = ({ post }: { post: PostDetail }) => {
 const ROW_CARD = "relative flex-shrink-0 xsm:w-[150px] md:w-auto aspect-[3/4] rounded-2xl border overflow-hidden p-3.5 flex flex-col text-left transition-all duration-150 group";
 
 const PopularKnivesRow = ({
-  knives, totalKnives, totalMakers,
-}: { knives: KnifeSummary[]; totalKnives: number; totalMakers: number }) => {
+  knives,
+}: { knives: KnifeSummary[] }) => {
   const navigate = useNavigate();
   return (
     <div
@@ -564,24 +564,10 @@ const PopularKnivesRow = ({
         <div className="relative w-10 h-10 rounded-xl bg-gold/15 border border-gold/35 flex items-center justify-center">
           <FontAwesomeIcon icon={faLayerGroup} className="text-gold text-base" />
         </div>
-        <div className="relative mt-auto flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-white text-2xl font-bold leading-none">{totalKnives}</span>
-              <span className="text-white/70 text-sm">{totalKnives === 1 ? "knife" : "knives"}</span>
-            </div>
-            {totalMakers > 0 && (
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-white text-2xl font-bold leading-none">{totalMakers}</span>
-                <span className="text-white/70 text-sm">{totalMakers === 1 ? "maker" : "makers"}</span>
-              </div>
-            )}
-          </div>
-          <span className="flex items-center justify-between text-gold text-base font-semibold leading-tight">
-            Full Catalog
-            <FontAwesomeIcon icon={faChevronRight} className="text-xs transition-transform duration-200 group-hover:translate-x-1" />
-          </span>
-        </div>
+        <span className="absolute inset-0 flex items-center justify-center gap-2 text-gold text-base font-semibold leading-tight">
+          Full Catalog
+          <FontAwesomeIcon icon={faChevronRight} className="text-xs transition-transform duration-200 group-hover:translate-x-1" />
+        </span>
       </button>
       {knives.map((k) => (
         <button
@@ -946,7 +932,7 @@ const ProductWorldPage = () => {
           </div>
 
           {catalogKnives.length > 0 && (
-            <PopularKnivesRow knives={popularKnives} totalKnives={catalogKnives.length} totalMakers={catalogMakers.length} />
+            <PopularKnivesRow knives={popularKnives} />
           )}
 
           {/* Mobile quick-filter chips + Filters button */}
