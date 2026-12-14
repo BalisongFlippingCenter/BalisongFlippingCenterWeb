@@ -312,6 +312,11 @@ describe("ProductWorldPage — popular knives", () => {
     expect(screen.queryByText("Knife 6")).not.toBeInTheDocument();
     expect(screen.queryByText("Knife 0")).not.toBeInTheDocument();
 
+    expect(screen.getByText("Knife 3").closest("button")).not.toHaveClass("xsm:hidden");
+    expect(screen.getByText("Knife 4").closest("button")).toHaveClass("xsm:hidden", "md:flex");
+    expect(screen.getByText("Knife 5").closest("button")).toHaveClass("xsm:hidden", "lg:flex");
+    expect(screen.getByText("Knife 5").closest("button")).not.toHaveClass("md:flex");
+
     fireEvent.click(screen.getByText("Knife 3"));
     expect(mockNavigate).toHaveBeenCalledWith("/product-world/knife/k3");
 

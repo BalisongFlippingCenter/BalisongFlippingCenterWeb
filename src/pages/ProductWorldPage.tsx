@@ -34,6 +34,9 @@ const PAGE_SIZE  = 20;
 const MAX_RECENT = 8;
 const POPULAR_KNIVES_COUNT = 5;
 
+const popularKnifeVisibility = (index: number) =>
+  index >= 4 ? "xsm:hidden lg:flex" : index >= 3 ? "xsm:hidden md:flex" : "";
+
 const TYPE_FILTERS = [
   { value: "ALL",      label: "All Listings" },
   { value: "BUY_SELL", label: "Buy / Sell"   },
@@ -552,7 +555,7 @@ const PopularKnivesRow = ({
   const navigate = useNavigate();
   return (
     <div
-      className="xsm:mt-1 md:mt-2 xsm:flex md:grid md:grid-cols-6 gap-2.5 xsm:overflow-x-auto md:overflow-visible xsm:-mx-4 xsm:px-4 md:mx-0 md:px-0 pb-1"
+      className="xsm:mt-1 md:mt-2 xsm:flex md:grid md:grid-cols-5 lg:grid-cols-6 gap-2.5 xsm:overflow-x-auto md:overflow-visible xsm:-mx-4 xsm:px-4 md:mx-0 md:px-0 pb-1"
       style={{ scrollbarWidth: "none" }}
     >
       <button
@@ -566,12 +569,12 @@ const PopularKnivesRow = ({
           <FontAwesomeIcon icon={faChevronRight} className="text-xs transition-transform duration-200 group-hover:translate-x-1" />
         </span>
       </button>
-      {knives.map((k) => (
+      {knives.map((k, i) => (
         <button
           key={k.slug}
           type="button"
           onClick={() => navigate(`/product-world/knife/${k.slug}`)}
-          className={`${ROW_CARD} border-white/[0.08] bg-[#120606] hover:border-white/[0.18]`}
+          className={`${ROW_CARD} border-white/[0.08] bg-[#120606] hover:border-white/[0.18] ${popularKnifeVisibility(i)}`}
         >
           {k.coverPhotoUrl && (
             <img src={k.coverPhotoUrl} alt="" className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
