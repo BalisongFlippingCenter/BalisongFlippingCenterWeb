@@ -156,7 +156,7 @@ Also claude needs to remember that alot of the functionality will need to be imp
 When building out the **Product World** and **Tutorial Center** pages, include a small, unobtrusive link or card pointing logged-in users to the `/learn` page. These two areas are the primary support zones for new hobbyists, making them the natural discovery point for the learn page rather than cluttering the header nav or bottom nav. Something subtle — e.g. a "New to balisongs? Start here →" callout card near the top of each page — is the intended pattern.
 
 ### Video upload strategy
-Native video uploads are capped at **90 seconds / ~150–200MB per file** — enough for trick clips, combo runs, and short show-off content. For longer tutorial content (full breakdowns, YouTube-length tutorials), the platform supports **YouTube URL embeds** rather than direct uploads. This keeps storage and infrastructure costs manageable while still surfacing long-form tutorial content in the community.
+Native video uploads are capped at **2 minutes / 150 MB per file** (`MAX_VIDEO_DURATION_S` / `MAX_VIDEO_SIZE_MB` in `CreatePostPage.tsx` and `GalleryInput.tsx`) — enough for trick clips, combo runs, and short show-off content. For longer tutorial content (full breakdowns, YouTube-length tutorials), the platform supports **YouTube URL embeds** rather than direct uploads. This keeps storage and infrastructure costs manageable while still surfacing long-form tutorial content in the community.
 
 - **Short native clips** (trick combos, show-offs, buy/sell footage) → direct upload, 2 minute / 150 MB cap enforced on the frontend
 - **Long tutorials** → YouTube embed via URL, video lives on YouTube's infrastructure
@@ -178,7 +178,7 @@ Native video uploads are capped at **90 seconds / ~150–200MB per file** — en
 ## Legal TODOs (Pre-Launch)
 
 ### Priority 1 — Terms of Service & Disclaimers
-- **Draft Terms of Service** — must include: user responsibility for local law compliance (balisongs are illegal/restricted in some U.S. states and countries), assumption of risk clause for trick/tutorial content, minimum age requirement (recommend 18+), and a clear statement that all transactions are off-platform and the site is not a party to any sale or exchange.
+- **Terms of Service** — Done. `/terms` (`TermsOfServicePage.tsx`) covers local law compliance, assumption of risk, minimum age, and off-platform transactions; it still needs attorney review (Priority 3).
 - **Buy/Sell post disclaimer** — add a visible notice on Buy/Sell posts: *"All transactions occur off-platform. Balisong Flipping Center is not a party to any sale and assumes no responsibility for off-platform exchanges."*
 - **Tutorial/Combo post disclaimer** — add a visible notice on Tutorial/Trick Tutorial/Combo posts: *"Attempting these tricks involves risk of serious injury. Always use safety gear and train responsibly."*
 
