@@ -33,3 +33,6 @@ amplifyconfiguration*
 
 # prerender output consumed by the deploy workflow
 prerender-routes.json
+
+# catalog snapshot (npm run catalog:snapshot); the deploy writes it straight into dist/
+public/catalog-snapshot

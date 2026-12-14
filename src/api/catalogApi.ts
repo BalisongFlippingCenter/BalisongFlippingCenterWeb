@@ -1,4 +1,31 @@
+import axios from "axios";
 import { axiosApiInstance } from "./axios";
+
+const API_TIMEOUT_MS = 5000;
+const SNAPSHOT_BASE = "/catalog-snapshot";
+
+const isBackendUnavailable = (err: unknown) =>
+  axios.isAxiosError(err) && (!err.response || err.response.status >= 500);
+
+const loadSnapshot = async <T>(file: string): Promise<T> => {
+  const res = await axios.get<T>(`${SNAPSHOT_BASE}/${file}`);
+  if (typeof res.data !== "object" || res.data === null) throw new Error(`No catalog snapshot at ${file}`);
+  return res.data;
+};
+
+const apiThenSnapshot = async <T>(
+  apiPath: string,
+  snapshotFile: string,
+  { params, fromSnapshot = (data) => data }: { params?: Record<string, string>; fromSnapshot?: (data: T) => T } = {},
+): Promise<T> => {
+  try {
+    const res = await axiosApiInstance.get<T>(apiPath, { params, timeout: API_TIMEOUT_MS });
+    return res.data;
+  } catch (err) {
+    if (!isBackendUnavailable(err)) throw err;
+    return loadSnapshot<T>(snapshotFile).then(fromSnapshot, () => { throw err; });
+  }
+};
 
 export interface KnifeSummary {
   slug: string;
@@ -85,16 +112,20 @@ export interface MakerDetail {
   knives: KnifeSummary[];
 }
 
-export const searchKnivesCatalog = (search?: string) =>
-  axiosApiInstance
-    .get<KnifeSummary[]>("/catalog/any/knives", { params: search ? { search } : {} })
-    .then((res) => res.data);
+export const searchKnivesCatalog = (search?: string) => {
+  const term = search?.trim().toLowerCase();
+  return apiThenSnapshot<KnifeSummary[]>("/catalog/any/knives", "knives.json", {
+    params: search ? { search } : undefined,
+    fromSnapshot: (knives) =>
+      term ? knives.filter((k) => k.name.toLowerCase().includes(term) || k.makerName.toLowerCase().includes(term)) : knives,
+  });
+};
 
 export const getKnifeCatalogDetail = (slug: string) =>
-  axiosApiInstance.get<KnifeDetail>(`/catalog/any/knives/${slug}`).then((res) => res.data);
+  apiThenSnapshot<KnifeDetail>(`/catalog/any/knives/${slug}`, `knives/${slug}.json`);
 
 export const listMakersCatalog = () =>
-  axiosApiInstance.get<MakerSummary[]>("/catalog/any/makers").then((res) => res.data);
+  apiThenSnapshot<MakerSummary[]>("/catalog/any/makers", "makers.json");
 
 export const getMakerCatalogDetail = (slug: string) =>
-  axiosApiInstance.get<MakerDetail>(`/catalog/any/makers/${slug}`).then((res) => res.data);
+  apiThenSnapshot<MakerDetail>(`/catalog/any/makers/${slug}`, `makers/${slug}.json`);
