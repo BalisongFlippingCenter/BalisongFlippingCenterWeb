@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faMagnifyingGlass, faXmark, faSliders, faClock, faStar, faChevronRight, faBook,
-  faChevronDown, faFilter,
+  faChevronDown, faFilter, faLayerGroup,
 } from "@fortawesome/free-solid-svg-icons";
 import { faStar as faStarOutline } from "@fortawesome/free-regular-svg-icons";
 import { axiosApiInstance } from "../api/axios";
@@ -32,7 +32,7 @@ const suggestionMatch = (haystack: string, q: string): boolean =>
 
 const PAGE_SIZE  = 20;
 const MAX_RECENT = 8;
-const POPULAR_KNIVES_PREVIEW = 5;
+const POPULAR_KNIVES_COUNT = 5;
 
 const TYPE_FILTERS = [
   { value: "ALL",      label: "All Listings" },
@@ -542,6 +542,56 @@ const CompactPostCard = ({ post }: { post: PostDetail }) => {
   );
 };
 
+// ── Popular knives row ────────────────────────────────────────────────────────
+
+const ROW_CARD = "flex-shrink-0 xsm:w-[150px] md:w-auto rounded-2xl border p-3.5 flex flex-col gap-1.5 text-left transition-all duration-150 group";
+
+const PopularKnivesRow = ({
+  knives, totalKnives, totalMakers,
+}: { knives: KnifeSummary[]; totalKnives: number; totalMakers: number }) => {
+  const navigate = useNavigate();
+  return (
+    <div className="flex flex-col gap-2 xsm:mt-1 md:mt-2">
+      <span className="text-[10px] font-bold uppercase tracking-widest text-white/35">Popular Knives</span>
+      <div
+        className="xsm:flex md:grid md:grid-cols-6 gap-2.5 xsm:overflow-x-auto md:overflow-visible xsm:-mx-4 xsm:px-4 md:mx-0 md:px-0 pb-1"
+        style={{ scrollbarWidth: "none" }}
+      >
+        <button
+          type="button"
+          onClick={() => navigate("/product-world/catalog")}
+          className={`${ROW_CARD} border-gold/35 bg-gold/[0.08] hover:bg-gold/[0.14] hover:border-gold/55`}
+        >
+          <FontAwesomeIcon icon={faLayerGroup} className="text-gold/70 text-sm self-start" />
+          <span className="text-gold text-sm font-semibold leading-tight">Full Catalog →</span>
+          <span className="text-white/40 text-[11px] leading-snug mt-auto">
+            {totalKnives} {totalKnives === 1 ? "knife" : "knives"}
+            {totalMakers > 0 && ` · ${totalMakers} ${totalMakers === 1 ? "maker" : "makers"}`}
+          </span>
+        </button>
+        {knives.map((k) => (
+          <button
+            key={k.slug}
+            type="button"
+            onClick={() => navigate(`/product-world/knife/${k.slug}`)}
+            className={`${ROW_CARD} border-white/[0.08] bg-[#120606] hover:border-white/[0.18] hover:bg-[#1a0a0a]`}
+          >
+            <span className="text-white/85 text-sm font-semibold leading-tight truncate group-hover:text-white">{k.name}</span>
+            <span className="text-white/35 text-[11px] truncate">{k.makerName}</span>
+            <div className="flex flex-col gap-0.5 mt-auto pt-1.5 min-w-0">
+              {k.bladeStyleSummary && <span className="text-white/45 text-[11px] truncate">{k.bladeStyleSummary}</span>}
+              {k.priceRangeSummary && <span className="text-gold/80 text-xs font-semibold truncate">{k.priceRangeSummary}</span>}
+            </div>
+            {k.hasActiveVersion && (
+              <span className="self-start text-[9px] font-semibold text-green/70 border border-green/25 bg-green/5 px-1.5 py-0.5 rounded-full">In Production</span>
+            )}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 const ProductWorldPage = () => {
@@ -576,11 +626,10 @@ const ProductWorldPage = () => {
     searchKnivesCatalog().then(setCatalogKnives).catch(() => {});
     listMakersCatalog().then(setCatalogMakers).catch(() => {});
   }, []);
-  const [showAllKnives, setShowAllKnives] = useState(false);
   const popularKnives = [
     ...catalogKnives.filter((k) => k.hasActiveVersion),
     ...catalogKnives.filter((k) => !k.hasActiveVersion),
-  ];
+  ].slice(0, POPULAR_KNIVES_COUNT);
 
   // Filter state
   const [specsFilter,       setSpecsFilter]       = useState<KnifeSpecs>({ ...EMPTY_SPECS });
@@ -879,6 +928,10 @@ const ProductWorldPage = () => {
             })()}
           </div>
 
+          {catalogKnives.length > 0 && (
+            <PopularKnivesRow knives={popularKnives} totalKnives={catalogKnives.length} totalMakers={catalogMakers.length} />
+          )}
+
           {/* Mobile quick-filter chips + Filters button */}
           <div className="md:hidden flex items-center gap-0 pt-1">
             <div className="flex items-center gap-1.5 overflow-x-auto flex-1 pr-3" style={{ scrollbarWidth: "none" }}>
@@ -1044,51 +1097,6 @@ const ProductWorldPage = () => {
                 </button>
               </div>
             </div>
-
-            {/* Popular knives */}
-            {catalogKnives.length > 0 && (
-              <>
-                <div className="h-5" />
-                <div className={CARD} style={CARD_SHADOW}>
-                  <span className={LABEL}>Popular Knives</span>
-                  <div className={`flex flex-col gap-1 ${showAllKnives ? "max-h-[40vh] overflow-y-auto pr-1" : ""}`} style={{ scrollbarWidth: "thin" }}>
-                    {(showAllKnives ? popularKnives : popularKnives.slice(0, POPULAR_KNIVES_PREVIEW)).map((k) => (
-                      <button
-                        key={k.slug}
-                        type="button"
-                        onClick={() => navigate(`/product-world/knife/${k.slug}`)}
-                        className="w-full flex items-center gap-2.5 py-1.5 text-left group"
-                      >
-                        <FontAwesomeIcon icon={faBook} className="text-gold/40 text-[10px] flex-shrink-0" />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-white/70 text-xs truncate group-hover:text-white/90 transition-colors duration-150">{k.name}</span>
-                          <span className="text-white/30 text-[10px] truncate">{k.makerName}</span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-white/[0.05]">
-                    {popularKnives.length > POPULAR_KNIVES_PREVIEW ? (
-                      <button
-                        type="button"
-                        onClick={() => setShowAllKnives((p) => !p)}
-                        className="flex items-center gap-1.5 text-white/35 text-[11px] hover:text-white/60 transition-colors duration-150"
-                      >
-                        {showAllKnives ? "Show less" : `Show all ${popularKnives.length}`}
-                        <FontAwesomeIcon icon={faChevronDown} className={`text-[8px] transition-transform duration-200 ${showAllKnives ? "rotate-180" : ""}`} />
-                      </button>
-                    ) : <span />}
-                    <button
-                      type="button"
-                      onClick={() => navigate("/product-world/catalog")}
-                      className="text-gold/60 text-[11px] font-medium hover:text-gold transition-colors duration-150"
-                    >
-                      Full catalog →
-                    </button>
-                  </div>
-                </div>
-              </>
-            )}
           </aside>
 
         </div>

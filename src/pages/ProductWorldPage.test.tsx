@@ -299,22 +299,22 @@ describe("ProductWorldPage — popular knives", () => {
     bladeStyleSummary: "", handleMaterialSummary: "", priceRangeSummary: null, coverPhotoUrl: null, hasActiveVersion,
   });
 
-  it("previews 5 in-production knives first, expands to all, and links to the full catalog", async () => {
+  it("shows 5 knives, in-production first, as cards after a Full Catalog card", async () => {
     plainMock.onGet("/catalog/any/knives").reply(200, [knife(0, false), ...[1, 2, 3, 4, 5, 6].map((i) => knife(i))]);
-    plainMock.onGet("/catalog/any/makers").reply(200, []);
+    plainMock.onGet("/catalog/any/makers").reply(200, [{ slug: "maker", name: "Maker", country: null, logoUrl: null }]);
     plainMock.onGet("/posts/any").reply(200, { content: [], totalPages: 1 });
     renderPage();
 
     await screen.findByText("Popular Knives");
+    expect(screen.getByText((_, el) => el?.textContent === "7 knives · 1 maker")).toBeInTheDocument();
     expect(screen.getByText("Knife 5")).toBeInTheDocument();
     expect(screen.queryByText("Knife 6")).not.toBeInTheDocument();
     expect(screen.queryByText("Knife 0")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByText("Show all 7"));
-    expect(screen.getByText("Knife 6")).toBeInTheDocument();
-    expect(screen.getByText("Knife 0")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Knife 3"));
+    expect(mockNavigate).toHaveBeenCalledWith("/product-world/knife/k3");
 
-    fireEvent.click(screen.getByText("Full catalog →"));
+    fireEvent.click(screen.getByText("Full Catalog →"));
     expect(mockNavigate).toHaveBeenCalledWith("/product-world/catalog");
   });
 });
