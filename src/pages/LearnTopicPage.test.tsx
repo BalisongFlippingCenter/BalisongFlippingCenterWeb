@@ -6,6 +6,7 @@ import MockAdapter from "axios-mock-adapter";
 import { axiosApiInstance } from "../api/axios";
 import { makeTestStore } from "../test/testStore";
 import LearnTopicPage from "./LearnTopicPage";
+import { LEARN_TOPICS, LearnTerm, getTopicBySlug } from "../data/learnContent";
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", async () => {
@@ -53,7 +54,9 @@ describe("LearnTopicPage — 'What is a Balisong?' (image slots + list sections)
     expect(screen.getAllByText("Image slot (dev only)")).toHaveLength(3);
     expect(screen.getByText("A traditional Batangas balisong with horn handles")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Key Terms" })).toBeInTheDocument();
-    expect(screen.getByText(/Bite handle — the handle that closes on the sharpened edge/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Bite handle" })).toHaveAttribute("href", "/learn/construction-of-a-balisong");
+    expect(screen.getByRole("link", { name: "Latch" })).toHaveAttribute("href", "/learn/latch-types");
+    expect(screen.getByText(/the handle that closes on the sharpened edge/)).toBeInTheDocument();
     expect(screen.getByText(/The tactile satisfaction of a well-tuned/)).toBeInTheDocument();
     expect(screen.getByText(/The collector aspect/)).toBeInTheDocument();
     await screen.findByText(/Growing community/);
@@ -153,5 +156,15 @@ describe("LearnTopicPage — community strip", () => {
     await screen.findByText("Members");
     expect(screen.getByText("Knives")).toBeInTheDocument();
     expect(screen.getByText("Posts")).toBeInTheDocument();
+  });
+});
+
+describe("LearnTopicPage — term links", () => {
+  it("only links key terms to learn topics that exist", () => {
+    const linkedSlugs = LEARN_TOPICS.flatMap((topic) =>
+      topic.sections.flatMap((section) => (section.type === "term-list" ? (section.body as LearnTerm[]).map((t) => t.topicSlug) : [])),
+    );
+    expect(linkedSlugs.length).toBeGreaterThan(0);
+    for (const slug of linkedSlugs) expect(getTopicBySlug(slug), slug).toBeDefined();
   });
 });

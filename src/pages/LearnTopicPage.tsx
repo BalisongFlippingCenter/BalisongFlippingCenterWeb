@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight, faChevronDown, faVolumeXmark, faVolumeHigh, faVideo, faEarthAmericas, faTag, faPlay } from "@fortawesome/free-solid-svg-icons";
-import { getTopicBySlug, LearnMedia, StatusListItem, TieredListItem } from "../data/learnContent";
+import { getTopicBySlug, LearnMedia, LearnTerm, StatusListItem, TieredListItem } from "../data/learnContent";
 import { axiosApiInstance } from "../api/axios";
 import { PostDetail, mapPostDetail } from "../modals/Post";
 import { usePageMeta, SITE_URL } from "../hooks/usePageMeta";
@@ -491,6 +491,25 @@ const LearnTopicPage = () => {
                     <li key={j} className="flex items-start gap-3">
                       <span className="w-1.5 h-1.5 rounded-full bg-blue-primary flex-shrink-0 mt-2" />
                       <span className="text-white/60 text-base leading-relaxed">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {section.type === "term-list" && (
+                <ul className="flex flex-col gap-2">
+                  {(section.body as LearnTerm[]).map(({ term, description, topicSlug }) => (
+                    <li key={term} className="flex items-start gap-3">
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-primary flex-shrink-0 mt-2" />
+                      <span className="text-white/60 text-base leading-relaxed">
+                        <Link
+                          to={`/learn/${topicSlug}`}
+                          title={getTopicBySlug(topicSlug)?.title}
+                          className="text-blue-primary font-semibold underline decoration-blue-primary/30 underline-offset-2 hover:decoration-blue-primary transition-colors duration-150"
+                        >
+                          {term}
+                        </Link>
+                        {" — "}{description}
+                      </span>
                     </li>
                   ))}
                 </ul>

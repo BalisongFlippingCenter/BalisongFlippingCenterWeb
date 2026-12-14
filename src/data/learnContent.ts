@@ -19,10 +19,16 @@ export interface TieredListItem {
   knives: KnifeRecommendation[];
 }
 
+export interface LearnTerm {
+  term: string;
+  description: string;
+  topicSlug: string;
+}
+
 export interface LearnSection {
   heading?: string;
-  type: "paragraph" | "list" | "status-list" | "callout" | "tiered-list";
-  body: string | string[] | StatusListItem[] | TieredListItem[];
+  type: "paragraph" | "list" | "status-list" | "callout" | "tiered-list" | "term-list";
+  body: string | string[] | StatusListItem[] | TieredListItem[] | LearnTerm[];
   media?: LearnMedia;
   variant?: "warning" | "info";
   links?: { label: string; href: string }[];
@@ -67,15 +73,15 @@ export const LEARN_TOPICS: LearnTopic[] = [
       },
       {
         heading: "Key Terms",
-        type: "list",
+        type: "term-list",
         body: [
-          "Bite handle — the handle that closes on the sharpened edge of the blade. On a live blade, this is the one that can cut you if you grab it at the wrong moment.",
-          "Safe handle — the handle that closes on the spine (unsharpened side) of the blade.",
-          "Pivots — the two joints where the handles attach to the blade. How they're built (bushings, washers, or bearings) shapes how the knife swings.",
-          "Latch — the small piece that locks the handles together when the knife is closed. Some modern knives are latchless and rely on magnets or nothing at all.",
-          "Pins — tang pins or zen pins stop the handles from swinging past the blade and hitting the edge.",
-          "Trainer — a balisong with a dull, unsharpened blade, made for practice.",
-          "Live blade — a balisong with a sharpened, functional blade.",
+          { term: "Bite handle", topicSlug: "construction-of-a-balisong", description: "the handle that closes on the sharpened edge of the blade. On a live blade, this is the one that can cut you if you grab it at the wrong moment." },
+          { term: "Safe handle", topicSlug: "construction-of-a-balisong", description: "the handle that closes on the spine (unsharpened side) of the blade." },
+          { term: "Pivots", topicSlug: "bushings-vs-washers-vs-bearings", description: "the two joints where the handles attach to the blade. How they're built (bushings, washers, or bearings) shapes how the knife swings." },
+          { term: "Latch", topicSlug: "latch-types", description: "the small piece that locks the handles together when the knife is closed. Some modern knives are latchless and rely on magnets or nothing at all." },
+          { term: "Pins", topicSlug: "tang-pins-vs-zen-pins-vs-pinless", description: "tang pins or zen pins stop the handles from swinging past the blade and hitting the edge." },
+          { term: "Trainer", topicSlug: "how-to-choose-your-first-balisong", description: "a balisong with a dull, unsharpened blade, made for practice." },
+          { term: "Live blade", topicSlug: "how-to-choose-your-first-balisong", description: "a balisong with a sharpened, functional blade." },
         ],
       },
       {
