@@ -305,9 +305,11 @@ describe("ProductWorldPage — popular knives", () => {
     plainMock.onGet("/posts/any").reply(200, { content: [], totalPages: 1 });
     renderPage();
 
-    await screen.findByText("Full Catalog →");
+    await screen.findByText("Full Catalog");
     expect(screen.queryByText("Popular Knives")).not.toBeInTheDocument();
-    expect(screen.getByText((_, el) => el?.textContent === "7 knives · 1 maker")).toBeInTheDocument();
+    expect(screen.getByText("7")).toBeInTheDocument();
+    expect(screen.getByText("knives")).toBeInTheDocument();
+    expect(screen.getByText("maker")).toBeInTheDocument();
     expect(screen.getByText("Knife 5")).toBeInTheDocument();
     expect(screen.queryByText("Knife 6")).not.toBeInTheDocument();
     expect(screen.queryByText("Knife 0")).not.toBeInTheDocument();
@@ -315,7 +317,7 @@ describe("ProductWorldPage — popular knives", () => {
     fireEvent.click(screen.getByText("Knife 3"));
     expect(mockNavigate).toHaveBeenCalledWith("/product-world/knife/k3");
 
-    fireEvent.click(screen.getByText("Full Catalog →"));
+    fireEvent.click(screen.getByText("Full Catalog"));
     expect(mockNavigate).toHaveBeenCalledWith("/product-world/catalog");
   });
 });

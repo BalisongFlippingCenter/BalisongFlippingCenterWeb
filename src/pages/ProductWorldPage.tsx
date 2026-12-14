@@ -558,14 +558,28 @@ const PopularKnivesRow = ({
       <button
         type="button"
         onClick={() => navigate("/product-world/catalog")}
-        className={`${ROW_CARD} border-gold/35 bg-gold/[0.08] hover:bg-gold/[0.14] hover:border-gold/55`}
+        className={`${ROW_CARD} border-gold/40 bg-[#1a1200] hover:border-gold/70`}
       >
-        <FontAwesomeIcon icon={faLayerGroup} className="text-gold/70 text-lg self-start" />
-        <div className="mt-auto flex flex-col gap-1">
-          <span className="text-gold text-base font-semibold leading-tight">Full Catalog →</span>
-          <span className="text-white/40 text-[11px] leading-snug">
-            {totalKnives} {totalKnives === 1 ? "knife" : "knives"}
-            {totalMakers > 0 && ` · ${totalMakers} ${totalMakers === 1 ? "maker" : "makers"}`}
+        <div className="absolute inset-0 opacity-60 group-hover:opacity-90 transition-opacity duration-200" style={{ background: "radial-gradient(ellipse at 0% 0%, rgba(230,184,0,0.35) 0%, transparent 65%)" }} />
+        <div className="relative w-10 h-10 rounded-xl bg-gold/15 border border-gold/35 flex items-center justify-center">
+          <FontAwesomeIcon icon={faLayerGroup} className="text-gold text-base" />
+        </div>
+        <div className="relative mt-auto flex flex-col gap-3">
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-white text-2xl font-bold leading-none">{totalKnives}</span>
+              <span className="text-white/70 text-sm">{totalKnives === 1 ? "knife" : "knives"}</span>
+            </div>
+            {totalMakers > 0 && (
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-white text-2xl font-bold leading-none">{totalMakers}</span>
+                <span className="text-white/70 text-sm">{totalMakers === 1 ? "maker" : "makers"}</span>
+              </div>
+            )}
+          </div>
+          <span className="flex items-center justify-between text-gold text-base font-semibold leading-tight">
+            Full Catalog
+            <FontAwesomeIcon icon={faChevronRight} className="text-xs transition-transform duration-200 group-hover:translate-x-1" />
           </span>
         </div>
       </button>
