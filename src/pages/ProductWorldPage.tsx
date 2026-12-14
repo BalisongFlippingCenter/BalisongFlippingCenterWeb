@@ -544,50 +544,53 @@ const CompactPostCard = ({ post }: { post: PostDetail }) => {
 
 // ── Popular knives row ────────────────────────────────────────────────────────
 
-const ROW_CARD = "flex-shrink-0 xsm:w-[150px] md:w-auto rounded-2xl border p-3.5 flex flex-col gap-1.5 text-left transition-all duration-150 group";
+const ROW_CARD = "relative flex-shrink-0 xsm:w-[150px] md:w-auto aspect-[3/4] rounded-2xl border overflow-hidden p-3.5 flex flex-col text-left transition-all duration-150 group";
 
 const PopularKnivesRow = ({
   knives, totalKnives, totalMakers,
 }: { knives: KnifeSummary[]; totalKnives: number; totalMakers: number }) => {
   const navigate = useNavigate();
   return (
-    <div className="flex flex-col gap-2 xsm:mt-1 md:mt-2">
-      <span className="text-[10px] font-bold uppercase tracking-widest text-white/35">Popular Knives</span>
-      <div
-        className="xsm:flex md:grid md:grid-cols-6 gap-2.5 xsm:overflow-x-auto md:overflow-visible xsm:-mx-4 xsm:px-4 md:mx-0 md:px-0 pb-1"
-        style={{ scrollbarWidth: "none" }}
+    <div
+      className="xsm:mt-1 md:mt-2 xsm:flex md:grid md:grid-cols-6 gap-2.5 xsm:overflow-x-auto md:overflow-visible xsm:-mx-4 xsm:px-4 md:mx-0 md:px-0 pb-1"
+      style={{ scrollbarWidth: "none" }}
+    >
+      <button
+        type="button"
+        onClick={() => navigate("/product-world/catalog")}
+        className={`${ROW_CARD} border-gold/35 bg-gold/[0.08] hover:bg-gold/[0.14] hover:border-gold/55`}
       >
-        <button
-          type="button"
-          onClick={() => navigate("/product-world/catalog")}
-          className={`${ROW_CARD} border-gold/35 bg-gold/[0.08] hover:bg-gold/[0.14] hover:border-gold/55`}
-        >
-          <FontAwesomeIcon icon={faLayerGroup} className="text-gold/70 text-sm self-start" />
-          <span className="text-gold text-sm font-semibold leading-tight">Full Catalog →</span>
-          <span className="text-white/40 text-[11px] leading-snug mt-auto">
+        <FontAwesomeIcon icon={faLayerGroup} className="text-gold/70 text-lg self-start" />
+        <div className="mt-auto flex flex-col gap-1">
+          <span className="text-gold text-base font-semibold leading-tight">Full Catalog →</span>
+          <span className="text-white/40 text-[11px] leading-snug">
             {totalKnives} {totalKnives === 1 ? "knife" : "knives"}
             {totalMakers > 0 && ` · ${totalMakers} ${totalMakers === 1 ? "maker" : "makers"}`}
           </span>
+        </div>
+      </button>
+      {knives.map((k) => (
+        <button
+          key={k.slug}
+          type="button"
+          onClick={() => navigate(`/product-world/knife/${k.slug}`)}
+          className={`${ROW_CARD} border-white/[0.08] bg-[#120606] hover:border-white/[0.18]`}
+        >
+          {k.coverPhotoUrl && (
+            <img src={k.coverPhotoUrl} alt="" className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+          {k.hasActiveVersion && (
+            <span className="relative self-start text-[9px] font-semibold text-green/80 border border-green/30 bg-black/50 backdrop-blur-sm px-1.5 py-0.5 rounded-full">In Production</span>
+          )}
+          <div className="relative mt-auto flex flex-col gap-0.5 min-w-0">
+            <span className="text-white/90 text-sm font-semibold leading-tight truncate group-hover:text-white">{k.name}</span>
+            <span className="text-white/45 text-[11px] truncate">{k.makerName}</span>
+            {k.bladeStyleSummary && <span className="text-white/55 text-[11px] truncate pt-1">{k.bladeStyleSummary}</span>}
+            {k.priceRangeSummary && <span className="text-gold/85 text-xs font-semibold truncate">{k.priceRangeSummary}</span>}
+          </div>
         </button>
-        {knives.map((k) => (
-          <button
-            key={k.slug}
-            type="button"
-            onClick={() => navigate(`/product-world/knife/${k.slug}`)}
-            className={`${ROW_CARD} border-white/[0.08] bg-[#120606] hover:border-white/[0.18] hover:bg-[#1a0a0a]`}
-          >
-            <span className="text-white/85 text-sm font-semibold leading-tight truncate group-hover:text-white">{k.name}</span>
-            <span className="text-white/35 text-[11px] truncate">{k.makerName}</span>
-            <div className="flex flex-col gap-0.5 mt-auto pt-1.5 min-w-0">
-              {k.bladeStyleSummary && <span className="text-white/45 text-[11px] truncate">{k.bladeStyleSummary}</span>}
-              {k.priceRangeSummary && <span className="text-gold/80 text-xs font-semibold truncate">{k.priceRangeSummary}</span>}
-            </div>
-            {k.hasActiveVersion && (
-              <span className="self-start text-[9px] font-semibold text-green/70 border border-green/25 bg-green/5 px-1.5 py-0.5 rounded-full">In Production</span>
-            )}
-          </button>
-        ))}
-      </div>
+      ))}
     </div>
   );
 };
