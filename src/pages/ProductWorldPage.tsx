@@ -32,6 +32,7 @@ const suggestionMatch = (haystack: string, q: string): boolean =>
 
 const PAGE_SIZE  = 20;
 const MAX_RECENT = 8;
+const POPULAR_KNIVES_PREVIEW = 5;
 
 const TYPE_FILTERS = [
   { value: "ALL",      label: "All Listings" },
@@ -575,6 +576,11 @@ const ProductWorldPage = () => {
     searchKnivesCatalog().then(setCatalogKnives).catch(() => {});
     listMakersCatalog().then(setCatalogMakers).catch(() => {});
   }, []);
+  const [showAllKnives, setShowAllKnives] = useState(false);
+  const popularKnives = [
+    ...catalogKnives.filter((k) => k.hasActiveVersion),
+    ...catalogKnives.filter((k) => !k.hasActiveVersion),
+  ];
 
   // Filter state
   const [specsFilter,       setSpecsFilter]       = useState<KnifeSpecs>({ ...EMPTY_SPECS });
@@ -1045,8 +1051,8 @@ const ProductWorldPage = () => {
                 <div className="h-5" />
                 <div className={CARD} style={CARD_SHADOW}>
                   <span className={LABEL}>Popular Knives</span>
-                  <div className="flex flex-col gap-1">
-                    {catalogKnives.map((k) => (
+                  <div className={`flex flex-col gap-1 ${showAllKnives ? "max-h-[40vh] overflow-y-auto pr-1" : ""}`} style={{ scrollbarWidth: "thin" }}>
+                    {(showAllKnives ? popularKnives : popularKnives.slice(0, POPULAR_KNIVES_PREVIEW)).map((k) => (
                       <button
                         key={k.slug}
                         type="button"
@@ -1060,6 +1066,25 @@ const ProductWorldPage = () => {
                         </div>
                       </button>
                     ))}
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-white/[0.05]">
+                    {popularKnives.length > POPULAR_KNIVES_PREVIEW ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllKnives((p) => !p)}
+                        className="flex items-center gap-1.5 text-white/35 text-[11px] hover:text-white/60 transition-colors duration-150"
+                      >
+                        {showAllKnives ? "Show less" : `Show all ${popularKnives.length}`}
+                        <FontAwesomeIcon icon={faChevronDown} className={`text-[8px] transition-transform duration-200 ${showAllKnives ? "rotate-180" : ""}`} />
+                      </button>
+                    ) : <span />}
+                    <button
+                      type="button"
+                      onClick={() => navigate("/product-world/catalog")}
+                      className="text-gold/60 text-[11px] font-medium hover:text-gold transition-colors duration-150"
+                    >
+                      Full catalog →
+                    </button>
                   </div>
                 </div>
               </>

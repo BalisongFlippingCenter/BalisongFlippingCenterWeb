@@ -130,7 +130,7 @@ describe("MakerDetailPage — knives list", () => {
   it("renders knives and navigates to a knife's detail page on click", async () => {
     plainMock.onGet("/catalog/any/makers/acme").reply(200, makeMaker({
       knives: [
-        { slug: "widget-1", name: "Widget", makerName: "Acme Knives", makerSlug: "acme", bladeStyleSummary: "Spear Point", handleMaterialSummary: "G-10", priceRangeSummary: "$100–150", coverPhotoUrl: null, hasActiveVersion: true },
+        { slug: "widget-1", name: "Widget", makerName: "Acme Knives", makerSlug: "acme", family: null, bladeStyleSummary: "Spear Point", handleMaterialSummary: "G-10", priceRangeSummary: "$100–150", coverPhotoUrl: null, hasActiveVersion: true },
       ],
     }));
     renderPage();
@@ -139,13 +139,30 @@ describe("MakerDetailPage — knives list", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/product-world/knife/widget-1");
   });
 
-  it("marks a knife without an active version as Discontinued", async () => {
+  it("tucks knives without an active version into a collapsed Discontinued section", async () => {
     plainMock.onGet("/catalog/any/makers/acme").reply(200, makeMaker({
       knives: [
-        { slug: "widget-1", name: "Widget", makerName: "Acme Knives", makerSlug: "acme", bladeStyleSummary: "", handleMaterialSummary: "", priceRangeSummary: null, coverPhotoUrl: null, hasActiveVersion: false },
+        { slug: "widget-1", name: "Widget", makerName: "Acme Knives", makerSlug: "acme", family: null, bladeStyleSummary: "", handleMaterialSummary: "", priceRangeSummary: null, coverPhotoUrl: null, hasActiveVersion: false },
       ],
     }));
     renderPage();
-    await screen.findByText("Discontinued");
+    fireEvent.click(await screen.findByText("Discontinued · 1"));
+    expect(screen.getByText("Widget")).toBeInTheDocument();
+    expect(screen.getByText("Discontinued")).toBeInTheDocument();
+  });
+
+  it("groups in-production knives by family, leaving one-knife families standalone", async () => {
+    const knife = (slug: string, name: string, family: string | null) => ({
+      slug, name, makerName: "Acme Knives", makerSlug: "acme", family,
+      bladeStyleSummary: "", handleMaterialSummary: "", priceRangeSummary: null, coverPhotoUrl: null, hasActiveVersion: true,
+    });
+    plainMock.onGet("/catalog/any/makers/acme").reply(200, makeMaker({
+      knives: [knife("a", "Squid", "Squid"), knife("b", "Squid XL", "Squid"), knife("c", "Loner", "Solo"), knife("d", "Plain", null)],
+    }));
+    renderPage();
+    await screen.findByText("Squid family · 2");
+    expect(screen.queryByText(/Solo family/)).not.toBeInTheDocument();
+    expect(screen.getByText("Loner")).toBeInTheDocument();
+    expect(screen.getByText("Plain")).toBeInTheDocument();
   });
 });

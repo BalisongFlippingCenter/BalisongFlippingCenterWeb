@@ -292,3 +292,29 @@ describe("ProductWorldPage — search history sidebar", () => {
     });
   });
 });
+
+describe("ProductWorldPage — popular knives", () => {
+  const knife = (i: number, hasActiveVersion = true) => ({
+    slug: `k${i}`, name: `Knife ${i}`, makerName: "Maker", makerSlug: "maker", family: null,
+    bladeStyleSummary: "", handleMaterialSummary: "", priceRangeSummary: null, coverPhotoUrl: null, hasActiveVersion,
+  });
+
+  it("previews 5 in-production knives first, expands to all, and links to the full catalog", async () => {
+    plainMock.onGet("/catalog/any/knives").reply(200, [knife(0, false), ...[1, 2, 3, 4, 5, 6].map((i) => knife(i))]);
+    plainMock.onGet("/catalog/any/makers").reply(200, []);
+    plainMock.onGet("/posts/any").reply(200, { content: [], totalPages: 1 });
+    renderPage();
+
+    await screen.findByText("Popular Knives");
+    expect(screen.getByText("Knife 5")).toBeInTheDocument();
+    expect(screen.queryByText("Knife 6")).not.toBeInTheDocument();
+    expect(screen.queryByText("Knife 0")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Show all 7"));
+    expect(screen.getByText("Knife 6")).toBeInTheDocument();
+    expect(screen.getByText("Knife 0")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Full catalog →"));
+    expect(mockNavigate).toHaveBeenCalledWith("/product-world/catalog");
+  });
+});

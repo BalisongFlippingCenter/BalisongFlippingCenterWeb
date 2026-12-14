@@ -1,15 +1,85 @@
 import { useEffect, useState } from "react";
+import type React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faChevronLeft, faChevronRight, faIndustry, faGlobe, faTag,
+  faChevronLeft, faChevronRight, faChevronDown, faIndustry, faGlobe, faTag,
 } from "@fortawesome/free-solid-svg-icons";
 import {
   faInstagram, faYoutubeSquare, faFacebookSquare, faTwitterSquare,
 } from "@fortawesome/free-brands-svg-icons";
-import { getMakerCatalogDetail, MakerDetail } from "../api/catalogApi";
+import { getMakerCatalogDetail, MakerDetail, KnifeSummary } from "../api/catalogApi";
+import { groupKnivesByMakerAndFamily, splitStandaloneAndFamilies } from "../utils/groupCatalogKnives";
 import { usePageMeta, SITE_URL } from "../hooks/usePageMeta";
 import { breadcrumbs } from "../utils/structuredData";
+
+const MakerKnifeCard = ({ knife }: { knife: KnifeSummary }) => {
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      onClick={() => navigate(`/product-world/knife/${knife.slug}`)}
+      className={`flex flex-col rounded-2xl border overflow-hidden transition-all duration-150 text-left group ${
+        knife.hasActiveVersion
+          ? "border-white/[0.14] bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]"
+          : "border-white/[0.08] bg-white/[0.03] hover:border-white/[0.16] hover:bg-white/[0.06]"
+      }`}
+    >
+      {/* Cover image */}
+      <div className="w-full aspect-[4/3] bg-black/30 flex items-center justify-center flex-shrink-0 overflow-hidden">
+        {knife.coverPhotoUrl ? (
+          <img
+            src={knife.coverPhotoUrl}
+            alt=""
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <FontAwesomeIcon icon={faTag} className="text-white/15 text-3xl" />
+        )}
+      </div>
+
+      {/* Details */}
+      <div className="flex flex-col gap-2 p-4 flex-1">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className={`text-base font-semibold truncate ${knife.hasActiveVersion ? "text-white/90" : "text-white/50"}`}>
+            {knife.name}
+          </span>
+          {!knife.hasActiveVersion && (
+            <span className="flex-shrink-0 text-[10px] font-medium uppercase tracking-wider text-gold/50 border border-gold/20 bg-gold/5 px-1.5 py-0.5 rounded-md leading-none">
+              Discontinued
+            </span>
+          )}
+        </div>
+
+        {knife.bladeStyleSummary && (
+          <span className="text-white/40 text-xs truncate">{knife.bladeStyleSummary}</span>
+        )}
+
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3 border-t border-white/[0.06]">
+          <div className="flex flex-col gap-0.5 min-w-0">
+            {knife.priceRangeSummary && (
+              <span className="text-white/80 text-sm font-bold truncate">{knife.priceRangeSummary}</span>
+            )}
+            {knife.handleMaterialSummary && (
+              <span className="text-white/30 text-[11px] truncate">{knife.handleMaterialSummary}</span>
+            )}
+          </div>
+          <FontAwesomeIcon icon={faChevronRight} className="text-[10px] text-white/15 group-hover:text-white/40 transition-colors flex-shrink-0" />
+        </div>
+      </div>
+    </button>
+  );
+};
+
+const KnifeGrid = ({ knives }: { knives: KnifeSummary[] }) => (
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    {knives.map((knife) => <MakerKnifeCard key={knife.slug} knife={knife} />)}
+  </div>
+);
+
+const GroupLabel = ({ children }: { children: React.ReactNode }) => (
+  <span className="text-[10px] font-bold uppercase tracking-widest text-white/35">{children}</span>
+);
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
@@ -20,6 +90,7 @@ const MakerDetailPage = () => {
   const [maker, setMaker] = useState<MakerDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [showDiscontinued, setShowDiscontinued] = useState(false);
 
   useEffect(() => {
     if (!makerSlug) return;
@@ -58,6 +129,12 @@ const MakerDetailPage = () => {
         ]
       : undefined,
   });
+
+  const knives = maker?.knives ?? [];
+  const discontinued = knives.filter((k) => !k.hasActiveVersion).sort((a, b) => a.name.localeCompare(b.name));
+  const { standalone: currentSingles, families: currentFamilies } = splitStandaloneAndFamilies(
+    groupKnivesByMakerAndFamily(knives.filter((k) => k.hasActiveVersion))[0]?.entries ?? [],
+  );
 
   const BG = "linear-gradient(to bottom, #0e0000 0%, #0b0000 40%, #080000 100%)";
 
@@ -186,62 +263,32 @@ const MakerDetailPage = () => {
           {maker.knives.length === 0 ? (
             <p className="text-white/30 text-sm text-center py-8">No knives listed for this maker yet.</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {maker.knives.map((knife) => (
-                <button
-                  key={knife.slug}
-                  type="button"
-                  onClick={() => navigate(`/product-world/knife/${knife.slug}`)}
-                  className={`flex flex-col rounded-2xl border overflow-hidden transition-all duration-150 text-left group ${
-                    knife.hasActiveVersion
-                      ? "border-white/[0.14] bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]"
-                      : "border-white/[0.08] bg-white/[0.03] hover:border-white/[0.16] hover:bg-white/[0.06]"
-                  }`}
-                >
-                  {/* Cover image */}
-                  <div className="w-full aspect-[4/3] bg-black/30 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                    {knife.coverPhotoUrl ? (
-                      <img
-                        src={knife.coverPhotoUrl}
-                        alt=""
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <FontAwesomeIcon icon={faTag} className="text-white/15 text-3xl" />
-                    )}
-                  </div>
-
-                  {/* Details */}
-                  <div className="flex flex-col gap-2 p-4 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-base font-semibold truncate ${knife.hasActiveVersion ? "text-white/90" : "text-white/50"}`}>
-                        {knife.name}
-                      </span>
-                      {!knife.hasActiveVersion && (
-                        <span className="flex-shrink-0 text-[10px] font-medium uppercase tracking-wider text-gold/50 border border-gold/20 bg-gold/5 px-1.5 py-0.5 rounded-md leading-none">
-                          Discontinued
-                        </span>
-                      )}
+            <div className="flex flex-col gap-6">
+              {(currentSingles.length > 0 || currentFamilies.length > 0) && (
+                <div className="flex flex-col gap-5">
+                  {currentSingles.length > 0 && <KnifeGrid knives={currentSingles} />}
+                  {currentFamilies.map((family) => (
+                    <div key={family.name} className="flex flex-col gap-3">
+                      <GroupLabel>{family.name} family · {family.knives.length}</GroupLabel>
+                      <KnifeGrid knives={family.knives} />
                     </div>
+                  ))}
+                </div>
+              )}
 
-                    {knife.bladeStyleSummary && (
-                      <span className="text-white/40 text-xs truncate">{knife.bladeStyleSummary}</span>
-                    )}
-
-                    <div className="mt-auto flex items-center justify-between gap-2 pt-3 border-t border-white/[0.06]">
-                      <div className="flex flex-col gap-0.5 min-w-0">
-                        {knife.priceRangeSummary && (
-                          <span className="text-white/80 text-sm font-bold truncate">{knife.priceRangeSummary}</span>
-                        )}
-                        {knife.handleMaterialSummary && (
-                          <span className="text-white/30 text-[11px] truncate">{knife.handleMaterialSummary}</span>
-                        )}
-                      </div>
-                      <FontAwesomeIcon icon={faChevronRight} className="text-[10px] text-white/15 group-hover:text-white/40 transition-colors flex-shrink-0" />
-                    </div>
-                  </div>
-                </button>
-              ))}
+              {discontinued.length > 0 && (
+                <div className="flex flex-col gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowDiscontinued((p) => !p)}
+                    className="flex items-center gap-2 self-start text-white/40 hover:text-white/70 transition-colors duration-150"
+                  >
+                    <GroupLabel>Discontinued · {discontinued.length}</GroupLabel>
+                    <FontAwesomeIcon icon={faChevronDown} className={`text-[9px] transition-transform duration-200 ${showDiscontinued ? "rotate-180" : ""}`} />
+                  </button>
+                  {showDiscontinued && <KnifeGrid knives={discontinued} />}
+                </div>
+              )}
             </div>
           )}
         </div>
