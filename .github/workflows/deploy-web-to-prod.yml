@@ -60,6 +60,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Snapshot the catalog for backend-down fallback
+        run: npm run catalog:snapshot -- dist/catalog-snapshot
+
       - name: Prerender public pages and sitemap
         run: npm run prerender
 

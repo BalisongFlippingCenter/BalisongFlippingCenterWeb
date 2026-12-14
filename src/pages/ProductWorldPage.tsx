@@ -32,6 +32,10 @@ const suggestionMatch = (haystack: string, q: string): boolean =>
 
 const PAGE_SIZE  = 20;
 const MAX_RECENT = 8;
+const POPULAR_KNIVES_COUNT = 5;
+
+const popularKnifeVisibility = (index: number) =>
+  index >= 4 ? "xsm:hidden lg:flex" : index >= 3 ? "xsm:hidden md:flex" : "";
 
 const TYPE_FILTERS = [
   { value: "ALL",      label: "All Listings" },
@@ -541,6 +545,52 @@ const CompactPostCard = ({ post }: { post: PostDetail }) => {
   );
 };
 
+// ── Popular knives row ────────────────────────────────────────────────────────
+
+const ROW_CARD = "relative min-w-0 xsm:aspect-[1/2] sm:aspect-[3/4] xsm:rounded-xl md:rounded-2xl border overflow-hidden xsm:p-2.5 md:p-3.5 flex flex-col text-left transition-all duration-150 group";
+
+const PopularKnivesRow = ({
+  knives,
+}: { knives: KnifeSummary[] }) => {
+  const navigate = useNavigate();
+  return (
+    <div
+      className="xsm:mt-1 md:mt-2 grid xsm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xsm:gap-2 md:gap-2.5"
+    >
+      <button
+        type="button"
+        onClick={() => navigate("/product-world/catalog")}
+        className={`${ROW_CARD} border-gold/40 bg-[#1a1200] hover:border-gold/70`}
+      >
+        <div className="absolute inset-0 opacity-60 group-hover:opacity-90 transition-opacity duration-200" style={{ background: "radial-gradient(ellipse at 0% 0%, rgba(230,184,0,0.35) 0%, transparent 65%)" }} />
+        <span className="absolute inset-0 px-2 flex items-center justify-center xsm:gap-1 md:gap-2 text-center text-gold xsm:text-xs sm:text-sm md:text-base font-semibold leading-tight">
+          Full Catalog
+          <FontAwesomeIcon icon={faChevronRight} className="xsm:text-[9px] md:text-xs flex-shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+        </span>
+      </button>
+      {knives.map((k, i) => (
+        <button
+          key={k.slug}
+          type="button"
+          onClick={() => navigate(`/product-world/knife/${k.slug}`)}
+          className={`${ROW_CARD} border-white/[0.08] bg-[#120606] hover:border-white/[0.18] ${popularKnifeVisibility(i)}`}
+        >
+          {k.coverPhotoUrl && (
+            <img src={k.coverPhotoUrl} alt="" className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+          <div className="relative mt-auto flex flex-col gap-0.5 min-w-0">
+            <span className="text-white/90 xsm:text-xs sm:text-sm font-semibold leading-tight truncate group-hover:text-white">{k.name}</span>
+            <span className="text-white/45 xsm:text-[10px] sm:text-[11px] truncate">{k.makerName}</span>
+            {k.bladeStyleSummary && <span className="text-white/55 xsm:text-[10px] sm:text-[11px] truncate pt-1">{k.bladeStyleSummary}</span>}
+            {k.priceRangeSummary && <span className="text-gold/85 xsm:text-[11px] sm:text-xs font-semibold truncate">{k.priceRangeSummary}</span>}
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+};
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 const ProductWorldPage = () => {
@@ -575,6 +625,10 @@ const ProductWorldPage = () => {
     searchKnivesCatalog().then(setCatalogKnives).catch(() => {});
     listMakersCatalog().then(setCatalogMakers).catch(() => {});
   }, []);
+  const popularKnives = [
+    ...catalogKnives.filter((k) => k.hasActiveVersion),
+    ...catalogKnives.filter((k) => !k.hasActiveVersion),
+  ].slice(0, POPULAR_KNIVES_COUNT);
 
   // Filter state
   const [specsFilter,       setSpecsFilter]       = useState<KnifeSpecs>({ ...EMPTY_SPECS });
@@ -873,6 +927,10 @@ const ProductWorldPage = () => {
             })()}
           </div>
 
+          {catalogKnives.length > 0 && (
+            <PopularKnivesRow knives={popularKnives} />
+          )}
+
           {/* Mobile quick-filter chips + Filters button */}
           <div className="md:hidden flex items-center gap-0 pt-1">
             <div className="flex items-center gap-1.5 overflow-x-auto flex-1 pr-3" style={{ scrollbarWidth: "none" }}>
@@ -1038,32 +1096,6 @@ const ProductWorldPage = () => {
                 </button>
               </div>
             </div>
-
-            {/* Popular knives */}
-            {catalogKnives.length > 0 && (
-              <>
-                <div className="h-5" />
-                <div className={CARD} style={CARD_SHADOW}>
-                  <span className={LABEL}>Popular Knives</span>
-                  <div className="flex flex-col gap-1">
-                    {catalogKnives.map((k) => (
-                      <button
-                        key={k.slug}
-                        type="button"
-                        onClick={() => navigate(`/product-world/knife/${k.slug}`)}
-                        className="w-full flex items-center gap-2.5 py-1.5 text-left group"
-                      >
-                        <FontAwesomeIcon icon={faBook} className="text-gold/40 text-[10px] flex-shrink-0" />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-white/70 text-xs truncate group-hover:text-white/90 transition-colors duration-150">{k.name}</span>
-                          <span className="text-white/30 text-[10px] truncate">{k.makerName}</span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
           </aside>
 
         </div>

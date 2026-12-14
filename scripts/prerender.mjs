@@ -50,6 +50,7 @@ const collectRoutes = async () => {
     ...TRICK_LEVELS.map((level) => `/tutorial-center/${level}`),
     ...tricks.map((trick) => `/tutorial-center/${trick.level}/${trick.slug}`),
     "/product-world",
+    "/product-world/catalog",
     ...makers.map((maker) => `/product-world/maker/${maker.slug}`),
     ...knives.map((knife) => `/product-world/knife/${knife.slug}`),
     "/learn",

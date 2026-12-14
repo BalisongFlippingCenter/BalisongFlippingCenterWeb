@@ -292,3 +292,35 @@ describe("ProductWorldPage — search history sidebar", () => {
     });
   });
 });
+
+describe("ProductWorldPage — popular knives", () => {
+  const knife = (i: number, hasActiveVersion = true) => ({
+    slug: `k${i}`, name: `Knife ${i}`, makerName: "Maker", makerSlug: "maker", family: null,
+    bladeStyleSummary: "", handleMaterialSummary: "", priceRangeSummary: null, coverPhotoUrl: null, hasActiveVersion,
+  });
+
+  it("shows 5 knives, in-production first, as cards after a Full Catalog card", async () => {
+    plainMock.onGet("/catalog/any/knives").reply(200, [knife(0, false), ...[1, 2, 3, 4, 5, 6].map((i) => knife(i))]);
+    plainMock.onGet("/catalog/any/makers").reply(200, [{ slug: "maker", name: "Maker", country: null, logoUrl: null }]);
+    plainMock.onGet("/posts/any").reply(200, { content: [], totalPages: 1 });
+    renderPage();
+
+    await screen.findByText("Full Catalog");
+    expect(screen.queryByText("Popular Knives")).not.toBeInTheDocument();
+    expect(screen.queryByText("knives")).not.toBeInTheDocument();
+    expect(screen.getByText("Knife 5")).toBeInTheDocument();
+    expect(screen.queryByText("Knife 6")).not.toBeInTheDocument();
+    expect(screen.queryByText("Knife 0")).not.toBeInTheDocument();
+
+    expect(screen.getByText("Knife 3").closest("button")).not.toHaveClass("xsm:hidden");
+    expect(screen.getByText("Knife 4").closest("button")).toHaveClass("xsm:hidden", "md:flex");
+    expect(screen.getByText("Knife 5").closest("button")).toHaveClass("xsm:hidden", "lg:flex");
+    expect(screen.getByText("Knife 5").closest("button")).not.toHaveClass("md:flex");
+
+    fireEvent.click(screen.getByText("Knife 3"));
+    expect(mockNavigate).toHaveBeenCalledWith("/product-world/knife/k3");
+
+    fireEvent.click(screen.getByText("Full Catalog"));
+    expect(mockNavigate).toHaveBeenCalledWith("/product-world/catalog");
+  });
+});
