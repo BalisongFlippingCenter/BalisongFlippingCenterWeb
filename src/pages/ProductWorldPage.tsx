@@ -547,7 +547,7 @@ const CompactPostCard = ({ post }: { post: PostDetail }) => {
 
 // ── Popular knives row ────────────────────────────────────────────────────────
 
-const ROW_CARD = "relative flex-shrink-0 xsm:w-[150px] md:w-auto aspect-[3/4] rounded-2xl border overflow-hidden p-3.5 flex flex-col text-left transition-all duration-150 group";
+const ROW_CARD = "relative min-w-0 aspect-[3/4] xsm:rounded-xl md:rounded-2xl border overflow-hidden xsm:p-2.5 md:p-3.5 flex flex-col text-left transition-all duration-150 group";
 
 const PopularKnivesRow = ({
   knives,
@@ -555,8 +555,7 @@ const PopularKnivesRow = ({
   const navigate = useNavigate();
   return (
     <div
-      className="xsm:mt-1 md:mt-2 xsm:flex md:grid md:grid-cols-5 lg:grid-cols-6 gap-2.5 xsm:overflow-x-auto md:overflow-visible xsm:-mx-4 xsm:px-4 md:mx-0 md:px-0 pb-1"
-      style={{ scrollbarWidth: "none" }}
+      className="xsm:mt-1 md:mt-2 grid xsm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xsm:gap-2 md:gap-2.5"
     >
       <button
         type="button"
@@ -564,9 +563,9 @@ const PopularKnivesRow = ({
         className={`${ROW_CARD} border-gold/40 bg-[#1a1200] hover:border-gold/70`}
       >
         <div className="absolute inset-0 opacity-60 group-hover:opacity-90 transition-opacity duration-200" style={{ background: "radial-gradient(ellipse at 0% 0%, rgba(230,184,0,0.35) 0%, transparent 65%)" }} />
-        <span className="absolute inset-0 flex items-center justify-center gap-2 text-gold text-base font-semibold leading-tight">
+        <span className="absolute inset-0 px-2 flex items-center justify-center xsm:gap-1 md:gap-2 text-center text-gold xsm:text-xs sm:text-sm md:text-base font-semibold leading-tight">
           Full Catalog
-          <FontAwesomeIcon icon={faChevronRight} className="text-xs transition-transform duration-200 group-hover:translate-x-1" />
+          <FontAwesomeIcon icon={faChevronRight} className="xsm:text-[9px] md:text-xs flex-shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
         </span>
       </button>
       {knives.map((k, i) => (
@@ -581,10 +580,10 @@ const PopularKnivesRow = ({
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
           <div className="relative mt-auto flex flex-col gap-0.5 min-w-0">
-            <span className="text-white/90 text-sm font-semibold leading-tight truncate group-hover:text-white">{k.name}</span>
-            <span className="text-white/45 text-[11px] truncate">{k.makerName}</span>
-            {k.bladeStyleSummary && <span className="text-white/55 text-[11px] truncate pt-1">{k.bladeStyleSummary}</span>}
-            {k.priceRangeSummary && <span className="text-gold/85 text-xs font-semibold truncate">{k.priceRangeSummary}</span>}
+            <span className="text-white/90 xsm:text-xs sm:text-sm font-semibold leading-tight truncate group-hover:text-white">{k.name}</span>
+            <span className="text-white/45 xsm:text-[10px] sm:text-[11px] truncate">{k.makerName}</span>
+            {k.bladeStyleSummary && <span className="text-white/55 xsm:text-[10px] sm:text-[11px] truncate pt-1">{k.bladeStyleSummary}</span>}
+            {k.priceRangeSummary && <span className="text-gold/85 xsm:text-[11px] sm:text-xs font-semibold truncate">{k.priceRangeSummary}</span>}
           </div>
         </button>
       ))}
