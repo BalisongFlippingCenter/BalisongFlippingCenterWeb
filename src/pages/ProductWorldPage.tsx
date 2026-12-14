@@ -564,7 +564,7 @@ const PopularKnivesRow = ({
         <div className="relative w-10 h-10 rounded-xl bg-gold/15 border border-gold/35 flex items-center justify-center">
           <FontAwesomeIcon icon={faLayerGroup} className="text-gold text-base" />
         </div>
-        <div className="relative flex flex-col gap-3 mt-4 flex-1">
+        <div className="relative mt-auto flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline gap-1.5">
               <span className="text-white text-2xl font-bold leading-none">{totalKnives}</span>
@@ -577,7 +577,7 @@ const PopularKnivesRow = ({
               </div>
             )}
           </div>
-          <span className="mt-auto flex items-center justify-between text-gold text-base font-semibold leading-tight">
+          <span className="flex items-center justify-between text-gold text-base font-semibold leading-tight">
             Full Catalog
             <FontAwesomeIcon icon={faChevronRight} className="text-xs transition-transform duration-200 group-hover:translate-x-1" />
           </span>
