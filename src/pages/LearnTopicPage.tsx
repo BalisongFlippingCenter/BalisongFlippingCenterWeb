@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight, faChevronDown, faVolumeXmark, faVolumeHigh, faVideo, faEarthAmericas, faTag, faPlay } from "@fortawesome/free-solid-svg-icons";
-import { getTopicBySlug, LearnMedia, StatusListItem, TieredListItem } from "../data/learnContent";
+import { getTopicBySlug, LearnMedia, LearnTerm, StatusListItem, TieredListItem } from "../data/learnContent";
 import { axiosApiInstance } from "../api/axios";
 import { PostDetail, mapPostDetail } from "../modals/Post";
 import { usePageMeta, SITE_URL } from "../hooks/usePageMeta";
@@ -52,11 +52,20 @@ const TopicMedia = ({ media }: { media: LearnMedia }) => {
 
   if (media.type === "image" && media.src) {
     return (
-      <div className="w-full rounded-2xl overflow-hidden">
-        <img src={media.src} alt={media.caption ?? ""} className="w-full object-cover" />
+      <figure className="w-full flex flex-col gap-2">
+        <img src={media.src} alt={media.alt ?? media.caption ?? ""} className="w-full rounded-2xl object-cover" />
         {media.caption && (
-          <p className="text-white/30 text-xs mt-2">{media.caption}</p>
+          <figcaption className="text-white/30 text-xs">{media.caption}</figcaption>
         )}
+      </figure>
+    );
+  }
+
+  if (media.type === "image" && import.meta.env.DEV) {
+    return (
+      <div className="w-full aspect-[16/9] rounded-2xl border border-dashed border-white/15 flex flex-col items-center justify-center gap-1 px-6 text-center">
+        <p className="text-white/30 text-xs font-semibold uppercase tracking-widest">Image slot (dev only)</p>
+        <p className="text-white/25 text-xs">{media.alt ?? media.caption}</p>
       </div>
     );
   }
@@ -392,7 +401,7 @@ const LearnTopicPage = () => {
             headline: topic.title,
             description: topic.subtitle,
             url: `${SITE_URL}/learn/${topic.slug}`,
-            image: topic.media?.type === "image" ? new URL(topic.media.src, SITE_URL).href : `${SITE_URL}/og-default.png`,
+            image: topic.media?.type === "image" && topic.media.src ? new URL(topic.media.src, SITE_URL).href : `${SITE_URL}/og-default.png`,
             author: sitePublisher,
             publisher: sitePublisher,
           },
@@ -482,6 +491,25 @@ const LearnTopicPage = () => {
                     <li key={j} className="flex items-start gap-3">
                       <span className="w-1.5 h-1.5 rounded-full bg-blue-primary flex-shrink-0 mt-2" />
                       <span className="text-white/60 text-base leading-relaxed">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {section.type === "term-list" && (
+                <ul className="flex flex-col gap-2">
+                  {(section.body as LearnTerm[]).map(({ term, description, topicSlug }) => (
+                    <li key={term} className="flex items-start gap-3">
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-primary flex-shrink-0 mt-2" />
+                      <span className="text-white/60 text-base leading-relaxed">
+                        <Link
+                          to={`/learn/${topicSlug}`}
+                          title={getTopicBySlug(topicSlug)?.title}
+                          className="text-blue-primary font-semibold underline decoration-blue-primary/30 underline-offset-2 hover:decoration-blue-primary transition-colors duration-150"
+                        >
+                          {term}
+                        </Link>
+                        {" — "}{description}
+                      </span>
                     </li>
                   ))}
                 </ul>

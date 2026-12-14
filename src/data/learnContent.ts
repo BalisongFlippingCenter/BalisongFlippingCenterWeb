@@ -19,10 +19,16 @@ export interface TieredListItem {
   knives: KnifeRecommendation[];
 }
 
+export interface LearnTerm {
+  term: string;
+  description: string;
+  topicSlug: string;
+}
+
 export interface LearnSection {
   heading?: string;
-  type: "paragraph" | "list" | "status-list" | "callout" | "tiered-list";
-  body: string | string[] | StatusListItem[] | TieredListItem[];
+  type: "paragraph" | "list" | "status-list" | "callout" | "tiered-list" | "term-list";
+  body: string | string[] | StatusListItem[] | TieredListItem[] | LearnTerm[];
   media?: LearnMedia;
   variant?: "warning" | "info";
   links?: { label: string; href: string }[];
@@ -31,6 +37,7 @@ export interface LearnSection {
 export interface LearnMedia {
   type: "video" | "image";
   src: string;
+  alt?: string;
   caption?: string;
 }
 
@@ -50,34 +57,81 @@ export const LEARN_TOPICS: LearnTopic[] = [
     title: "What is a Balisong?",
     subtitle: "An introduction to the butterfly knife — its origins, design, and why people flip them.",
     media: {
-      type: "video",
-      src: "", // drop video URL or import path here when available
+      type: "image",
+      src: "",
+      alt: "An open balisong showing its blade and two handles",
     },
     showCommunityFeed: true,
     sections: [
       {
         type: "paragraph",
-        body: "A balisong, commonly known as a butterfly knife, is a folding knife with two handles that counter-rotate around the tang of the blade. When closed, the blade is concealed within the handles. When opened, the two handles fan outward, revealing the blade — and in the hands of a skilled flipper, this opening motion becomes an art form.",
+        body: "A balisong, commonly known as a butterfly knife or fan knife, is a folding knife with two handles that counter-rotate around the tang of the blade. When closed, the blade is hidden inside the handles. When opened, the handles swing apart and meet behind the blade to form a single grip — and in the hands of a skilled flipper, that opening motion becomes an art form.",
+      },
+      {
+        type: "paragraph",
+        body: "Unlike most folding knives, a balisong has no spring, button, or thumb stud. Each handle is attached to the blade by its own pivot, and the knife is opened and closed entirely by swinging the handles. That simple design is what makes it possible to spin, toss, and roll the knife around your hand — the foundation of balisong flipping.",
+      },
+      {
+        heading: "Key Terms",
+        type: "term-list",
+        body: [
+          { term: "Bite handle", topicSlug: "construction-of-a-balisong", description: "the handle that closes on the sharpened edge of the blade. On a live blade, this is the one that can cut you if you grab it at the wrong moment." },
+          { term: "Safe handle", topicSlug: "construction-of-a-balisong", description: "the handle that closes on the spine (unsharpened side) of the blade." },
+          { term: "Pivots", topicSlug: "bushings-vs-washers-vs-bearings", description: "the two joints where the handles attach to the blade. How they're built (bushings, washers, or bearings) shapes how the knife swings." },
+          { term: "Latch", topicSlug: "latch-types", description: "the small piece that locks the handles together when the knife is closed. Some modern knives are latchless and rely on magnets or nothing at all." },
+          { term: "Pins", topicSlug: "tang-pins-vs-zen-pins-vs-pinless", description: "tang pins or zen pins stop the handles from swinging past the blade and hitting the edge." },
+          { term: "Trainer", topicSlug: "how-to-choose-your-first-balisong", description: "a balisong with a dull, unsharpened blade, made for practice." },
+          { term: "Live blade", topicSlug: "how-to-choose-your-first-balisong", description: "a balisong with a sharpened, functional blade." },
+        ],
       },
       {
         heading: "Origins",
         type: "paragraph",
-        body: "The balisong originates from the Philippines, where it has been a part of the culture for centuries. The name comes from Tagalog — 'bali' meaning broken and 'sung' meaning horn, a reference to the early handles carved from animal horn. The Batangas region of the Philippines is historically the center of balisong production, and the knife remains a symbol of Filipino craftsmanship.",
+        body: "The balisong is most closely associated with the Philippines, and especially with Batangas province, which has been the center of balisong making for generations. Balisong is also the name of a barangay (village) in the town of Taal, Batangas, long known for its knife makers. The name is often traced to the Tagalog phrase 'baling sungay,' meaning 'broken horn' — a nod to the carved animal horn that traditional handles were made from.",
+        media: {
+          type: "image",
+          src: "",
+          alt: "A traditional Batangas balisong with horn handles",
+          caption: "A traditional Batangas balisong.",
+        },
+      },
+      {
+        type: "paragraph",
+        body: "Traditional Batangas balisongs are still made by hand today, typically with handles of carabao horn, bone, or wood set with brass, and blades forged by local smiths. Similar two-handled folding designs also appear in older European records, so historians still debate exactly where the mechanism first appeared — but the balisong as a name, a craft, and a cultural symbol is firmly rooted in the Philippines.",
+      },
+      {
+        type: "paragraph",
+        body: "Balisongs spread to the United States in the mid-20th century, largely through American servicemen who had been stationed in the Philippines. In the late 1970s, Les de Asis founded an American company to produce high-end balisongs — the company that would later become Benchmade. Today the hobby is driven by a wave of modern makers producing precision-machined knives and trainers built specifically for flipping.",
       },
       {
         heading: "Trainers vs Live Blades",
         type: "paragraph",
-        body: "Balisongs come in two main forms: trainers and live blades. A trainer has a dull, unsharpened blade — ideal for learning tricks safely. A live blade is a sharpened, functional knife. Most people in the hobby recommend starting with a trainer before moving to a live blade.",
+        body: "Balisongs come in two main forms: trainers and live blades. A trainer has a dull, unsharpened blade, often with cutouts or holes that make it obvious it isn't sharp — it exists purely for learning and flipping safely. A live blade is a sharpened, functional knife with a real cutting edge.",
         media: {
           type: "image",
-          src: "", // drop trainer vs live blade comparison image URL here
+          src: "",
+          alt: "A trainer balisong next to a live blade balisong",
           caption: "Left: trainer balisong (dull blade). Right: live blade balisong (sharpened).",
         },
       },
       {
+        type: "list",
+        body: [
+          "Start with a trainer. Every new trick involves mistakes, and on a trainer a mistake means a bruise instead of a cut.",
+          "Many knives come in both versions. Makers often sell the same model as a trainer and a live blade with matching weight and balance, so tricks carry over when you switch.",
+          "Plenty of flippers never switch. A large part of the community flips trainers exclusively — they're the tool of the hobby, not just a stepping stone.",
+          "Some trainers look live. 'False edge' trainers are ground to look sharp without a cutting edge, so you can't always tell by appearance alone.",
+          "Laws can still apply. In some places the law covers the balisong form itself, not just a sharp edge — check the Balisong Legality page before you buy or carry either kind.",
+        ],
+      },
+      {
         heading: "The Hobby",
         type: "paragraph",
-        body: "In modern times, balisong flipping has grown into a dedicated global hobby. Flippers develop skill in manipulating the knife through tricks and combos — opening and closing the knife in fluid, creative sequences. The community spans beginners learning their first rollover to seasoned flippers developing original trick combinations and competing on a world stage.",
+        body: "In modern times, balisong flipping has grown into a dedicated global hobby. Flippers build skill through individual tricks — openings, closings, rollovers, aerials (tosses), and fanning moves — and then chain them together into combos: fluid sequences that become a personal style. Some flippers focus on clean, technical precision, while others chase flow and creativity.",
+      },
+      {
+        type: "paragraph",
+        body: "The community spans beginners learning their first opening to experienced flippers inventing original tricks. Flippers share clips and tutorials online, trade and collect knives, tune and modify their setups, and follow makers' new releases. That mix of skill, creativity, and collecting is what keeps people in the hobby for years.",
       },
       {
         heading: "Why People Flip",
@@ -86,6 +140,7 @@ export const LEARN_TOPICS: LearnTopic[] = [
           "The tactile satisfaction of a well-tuned, smooth-flipping knife",
           "The challenge of learning new tricks and building muscle memory",
           "A creative outlet — combos are a form of personal expression",
+          "Something to keep your hands busy — many people flip a trainer the way others use a fidget toy",
           "A growing community of people who share the same passion",
           "The collector aspect — there are countless unique knives to seek out",
         ],
