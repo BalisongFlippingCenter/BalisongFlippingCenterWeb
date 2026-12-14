@@ -42,17 +42,33 @@ describe("LearnTopicPage — not found", () => {
   });
 });
 
-describe("LearnTopicPage — 'What is a Balisong?' (video placeholder + list section)", () => {
-  it("renders the header, a coming-soon video placeholder, and every list bullet", async () => {
+describe("LearnTopicPage — 'What is a Balisong?' (image slots + list sections)", () => {
+  it("renders the header, the three empty image slots in dev, and the list sections", async () => {
     plainMock.onGet("/posts/any").reply(200, { content: [] });
     plainMock.onGet("/stats").reply(200, {});
     renderAt("what-is-a-balisong");
 
     expect(screen.getByRole("heading", { name: "What is a Balisong?" })).toBeInTheDocument();
-    expect(screen.getByText("Video coming soon")).toBeInTheDocument();
+    expect(screen.queryByText("Video coming soon")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Image slot (dev only)")).toHaveLength(3);
+    expect(screen.getByText("A traditional Batangas balisong with horn handles")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Key Terms" })).toBeInTheDocument();
+    expect(screen.getByText(/Bite handle — the handle that closes on the sharpened edge/)).toBeInTheDocument();
     expect(screen.getByText(/The tactile satisfaction of a well-tuned/)).toBeInTheDocument();
     expect(screen.getByText(/The collector aspect/)).toBeInTheDocument();
     await screen.findByText(/Growing community/);
+  });
+
+  it("renders nothing for empty image slots outside dev", async () => {
+    vi.stubEnv("DEV", false);
+    plainMock.onGet("/posts/any").reply(200, { content: [] });
+    plainMock.onGet("/stats").reply(200, {});
+    renderAt("what-is-a-balisong");
+
+    expect(screen.queryByText("Image slot (dev only)")).not.toBeInTheDocument();
+    expect(screen.queryByAltText(/balisong/)).not.toBeInTheDocument();
+    await screen.findByText(/Growing community/);
+    vi.unstubAllEnvs();
   });
 
   it("navigates back to /learn from the top and bottom back links", async () => {
