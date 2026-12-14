@@ -547,7 +547,7 @@ const CompactPostCard = ({ post }: { post: PostDetail }) => {
 
 // ── Popular knives row ────────────────────────────────────────────────────────
 
-const ROW_CARD = "relative min-w-0 aspect-[3/4] xsm:rounded-xl md:rounded-2xl border overflow-hidden xsm:p-2.5 md:p-3.5 flex flex-col text-left transition-all duration-150 group";
+const ROW_CARD = "relative min-w-0 xsm:aspect-[1/2] sm:aspect-[3/4] xsm:rounded-xl md:rounded-2xl border overflow-hidden xsm:p-2.5 md:p-3.5 flex flex-col text-left transition-all duration-150 group";
 
 const PopularKnivesRow = ({
   knives,
