@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faMagnifyingGlass, faXmark, faSliders, faClock, faStar, faChevronRight, faBook,
-  faChevronDown, faFilter, faLayerGroup,
+  faChevronDown, faFilter,
 } from "@fortawesome/free-solid-svg-icons";
 import { faStar as faStarOutline } from "@fortawesome/free-regular-svg-icons";
 import { axiosApiInstance } from "../api/axios";
@@ -561,9 +561,6 @@ const PopularKnivesRow = ({
         className={`${ROW_CARD} border-gold/40 bg-[#1a1200] hover:border-gold/70`}
       >
         <div className="absolute inset-0 opacity-60 group-hover:opacity-90 transition-opacity duration-200" style={{ background: "radial-gradient(ellipse at 0% 0%, rgba(230,184,0,0.35) 0%, transparent 65%)" }} />
-        <div className="relative w-10 h-10 rounded-xl bg-gold/15 border border-gold/35 flex items-center justify-center">
-          <FontAwesomeIcon icon={faLayerGroup} className="text-gold text-base" />
-        </div>
         <span className="absolute inset-0 flex items-center justify-center gap-2 text-gold text-base font-semibold leading-tight">
           Full Catalog
           <FontAwesomeIcon icon={faChevronRight} className="text-xs transition-transform duration-200 group-hover:translate-x-1" />
